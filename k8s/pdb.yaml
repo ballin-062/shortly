@@ -1,0 +1,12 @@
+# Voluntary disruptions (node drains, upgrades) may never take the API below 2 pods.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: shortly
+  labels:
+    app.kubernetes.io/part-of: shortly
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: shortly

@@ -1,0 +1,14 @@
+# Allow-list approach: ignore everything, then re-include only what the image needs.
+# This keeps secrets, git history, tests, docs and local junk out of the build context.
+*
+
+!app/
+!requirements.txt
+
+# Even inside app/, drop caches and editor artefacts
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/*.swp
+**/.DS_Store

@@ -1,0 +1,5 @@
+# Trivy exceptions. Policy (REPORT.md): every entry needs an owner, a reason and
+# a review date. An empty file means no exceptions are currently granted.
+#
+# Format:
+# CVE-YYYY-NNNNN   # owner: <name> | reason: <why not exploitable / no fix> | review: YYYY-MM-DD

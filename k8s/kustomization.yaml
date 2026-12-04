@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: shortly
+
+# NOTE: secret-template.yaml is intentionally NOT listed. The real Secret is
+# created out-of-band (scripts/create-secret.sh) so no credential is in Git.
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - pvc.yaml
+  - postgres.yaml
+  - deployment.yaml
+  - service.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
+
+# Single place to choose which published image runs.
+# Update with:  ./scripts/set-image.sh <tag>   (or: kustomize edit set image ...)
+images:
+  - name: shortly
+    newName: ghcr.io/REPLACE_OWNER/REPLACE_REPO
+    newTag: REPLACE_TAG

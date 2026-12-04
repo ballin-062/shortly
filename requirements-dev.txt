@@ -1,0 +1,5 @@
+# Test / lint dependencies (never installed into the runtime image)
+-r requirements.txt
+pytest==9.1.1
+httpx==0.29.0
+ruff==0.17.6

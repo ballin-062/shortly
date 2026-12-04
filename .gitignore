@@ -1,0 +1,44 @@
+# --- Secrets: never commit real credentials ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+k8s/secret.yaml
+k8s/*-secret.yaml
+!k8s/secret-template.yaml
+secrets/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Terraform state can contain secrets ---
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.tfvars
+terraform/.terraform.lock.hcl.bak
+terraform/*-config
+crash.log
+
+# --- Scan / build artefacts ---
+trivy-results.*
+*.sarif
+dist/
+build/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

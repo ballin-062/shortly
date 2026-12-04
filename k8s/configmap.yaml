@@ -1,0 +1,19 @@
+# Non-sensitive configuration only. The database password lives in the
+# `shortly-db` Secret, which is created locally and never committed
+# (see secret-template.yaml and README.md).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shortly-config
+  labels:
+    app.kubernetes.io/part-of: shortly
+data:
+  APP_ENV: "production"
+  LOG_LEVEL: "INFO"
+  BASE_URL: "http://localhost:8080"
+  CODE_LENGTH: "7"
+  DB_HOST: "postgres"          # ClusterIP Service name of the datastore
+  DB_PORT: "5432"
+  DB_NAME: "shortly"
+  DB_USER: "shortly"
+  DB_CONNECT_TIMEOUT: "2"

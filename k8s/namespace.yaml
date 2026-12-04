@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shortly
+  labels:
+    app.kubernetes.io/part-of: shortly
+    # Enforce the "restricted" Pod Security Standard for the app tier.
+    # Postgres needs "baseline" (official image starts as root, then drops to uid 70),
+    # so we enforce baseline and warn/audit on restricted.
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted

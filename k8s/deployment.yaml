@@ -1,0 +1,93 @@
+# Application tier: stateless, 3 replicas behind one Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shortly
+  labels:
+    app.kubernetes.io/name: shortly
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: shortly
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: shortly
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0   # never drop below desired capacity during a rollout
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: shortly
+        app.kubernetes.io/component: api
+        app.kubernetes.io/part-of: shortly
+    spec:
+      automountServiceAccountToken: false   # the app never talks to the K8s API
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: shortly
+          # Real registry/tag is set once in kustomization.yaml (images:).
+          image: shortly
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: shortly-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: shortly-db
+                  key: password
+          # Liveness: is the process healthy? Never checks the DB, so a DB outage
+          # does not cause a restart storm.
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          # Readiness: can it serve traffic? Fails when Postgres is unreachable,
+          # which removes the pod from Service endpoints.
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          lifecycle:
+            # Give kube-proxy time to remove this pod from endpoints before the
+            # process stops accepting connections -> no dropped requests on delete.
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi

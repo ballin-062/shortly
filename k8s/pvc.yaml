@@ -1,0 +1,15 @@
+# Durable storage for PostgreSQL. Lifecycle is independent of the pod: deleting
+# the postgres pod (or the StatefulSet) does not delete this claim or its data.
+# No storageClassName -> uses the cluster default (kind: "standard", local-path).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/part-of: shortly
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
