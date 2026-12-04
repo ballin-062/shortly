@@ -19,5 +19,5 @@ resources:
 # Update with:  ./scripts/set-image.sh <tag>   (or: kustomize edit set image ...)
 images:
   - name: shortly
-    newName: ghcr.io/REPLACE_OWNER/REPLACE_REPO
-    newTag: REPLACE_TAG
+    newName: ghcr.io/ballin-062/shortly
+    newTag: sha-279b6c3
