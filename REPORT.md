@@ -78,7 +78,7 @@ pipeline that publishes images.
 
 | Test | Procedure | Result | Evidence |
 |---|---|---|---|
-| Pipeline gate (security) | PR adds `django==2.2.0` (CVE-2019-14234, CRITICAL, fixed in 2.2.4) via `scripts/demo-gate.sh security` | **TODO(colin):** Trivy gate step failed (run #__); *Publish* did not run; nothing pushed to GHCR | 06, 07 |
+| Pipeline gate (security) | PR adds `django==2.2.0` (CVE-2019-14234, CRITICAL, fixed in 2.2.4) via `scripts/demo-gate.sh security` | PR #7, CI/CD run #9: *Lint & test* and *Build & smoke* passed; *GATE - fail on fixable CRITICAL vulnerabilities* failed; *Publish to GHCR* skipped, so nothing was pushed | 06, 07 |
 | Pipeline gate (tests) | Unit test assertion broken on a PR branch | **TODO(colin):** *Lint & test* failed; build/scan/publish skipped | 06 |
 | Availability + self-healing | 3 replicas behind NodePort Service; request every 0.2 s for 30 s; one app pod deleted at t=5 s | **TODO(colin):** __ / __ requests succeeded (0 failed); replacement pod `shortly-…` Ready in __ s; Deployment back to 3/3 | 14, 15 |
 | Datastore persistence | Created `evidence-HHMMSS`; `kubectl delete pod postgres-0`; waited for the new pod | **TODO(colin):** new pod UID differs; record returned unchanged; PVC stayed `Bound` | 13, 16 |
