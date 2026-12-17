@@ -2,3 +2,4 @@
 fastapi==0.165.1
 uvicorn==0.54.0
 psycopg[binary]==3.3.9
+django==2.2.0  # DEMO ONLY: intentionally vulnerable to prove the Trivy gate
