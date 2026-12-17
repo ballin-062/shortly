@@ -5,7 +5,7 @@ Never capture the Secret value (`kubectl get secret -o yaml` is not needed; `get
 
 | # | File | Command / page |
 |---|---|---|
-| 01 | `01-local-app.png` | `docker compose up --build -d` then `curl -X POST localhost:8080/api/links -H 'content-type: application/json' -d '{"url":"https://www.ou.edu/","code":"ou"}'` and `curl localhost:8080/api/links` |
+| 01 | `01-local-app.png` | `docker compose up --build -d` then `curl -X POST localhost:8080/api/links -H 'content-type: application/json' -d '{"url":"https://www.ou.edu/","code":"ou-home"}'` and `curl localhost:8080/api/links` |
 | 02 | `02-tests-pass.png` | `docker compose up -d db && DB_HOST=localhost DB_PASSWORD=<pw> pytest -v` (13 passed) |
 | 03 | `03-image-build.png` | `docker build -t shortly:1.0.0 . && docker images shortly` |
 | 04 | `04-nonroot.png` | `docker compose exec app id` and `docker inspect --format '{{.Config.User}}' shortly:local` (or `kubectl -n shortly exec deploy/shortly -- id`) |

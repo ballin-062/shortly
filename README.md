@@ -66,8 +66,8 @@ DB_HOST=localhost DB_PASSWORD=<same value> pytest -v      # 13 tests
 ```bash
 docker compose up --build              # app on http://localhost:8080
 curl -X POST localhost:8080/api/links -H 'content-type: application/json' \
-     -d '{"url":"https://www.ou.edu/","code":"ou"}'
-curl -i localhost:8080/ou              # 307 -> https://www.ou.edu/
+     -d '{"url":"https://www.ou.edu/","code":"ou-home"}'
+curl -i localhost:8080/ou-home              # 307 -> https://www.ou.edu/
 docker compose exec app id             # uid=10001(app): not root
 docker compose down                    # add -v to delete the local DB volume
 ```
