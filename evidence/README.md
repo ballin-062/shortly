@@ -23,5 +23,3 @@ Never capture the Secret value (`kubectl get secret -o yaml` is not needed; `get
 | 16 | `16-data-persistence.png` | second half of `./scripts/demo-persistence.sh` (new postgres pod UID, same record) |
 | 17 | `17-operations.png` | `./scripts/ops.sh` (logs, describe Events, `kubectl top pods`) |
 
-> The course guide lists the filenames as `07-securityscan.png`, `12-probesresources.png`, etc. in one table
-> and with hyphens in another; use whichever spelling your instructor confirms, but keep the numeric prefixes.

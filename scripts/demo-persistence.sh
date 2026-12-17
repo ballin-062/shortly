@@ -17,6 +17,7 @@ curl -fsS "$URL/api/links/$CODE"; echo
 echo
 echo "=== postgres pod BEFORE:"
 kubectl -n $NS get pod postgres-0 -o custom-columns=NAME:.metadata.name,UID:.metadata.uid,STARTED:.status.startTime
+old_uid=$(kubectl -n $NS get pod postgres-0 -o jsonpath='{.metadata.uid}')
 
 echo
 echo ">>> $(date +%T) deleting datastore pod postgres-0"
@@ -24,6 +25,13 @@ kubectl -n $NS delete pod postgres-0
 echo "app readiness while the DB is gone (expect 503 / not ready):"
 curl -s -m 3 "$URL/ready" || true; echo
 
+# The StatefulSet controller recreates postgres-0 asynchronously; `kubectl wait`
+# fails immediately with NotFound if it runs before the new pod object exists.
+for _ in $(seq 1 60); do
+  new_uid=$(kubectl -n $NS get pod postgres-0 -o jsonpath='{.metadata.uid}' 2>/dev/null || true)
+  [[ -n "$new_uid" && "$new_uid" != "$old_uid" ]] && break
+  sleep 1
+done
 kubectl -n $NS wait --for=condition=Ready pod/postgres-0 --timeout=180s
 kubectl -n $NS rollout status deployment/shortly --timeout=120s
 
