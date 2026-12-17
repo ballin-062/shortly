@@ -79,9 +79,8 @@ pipeline that publishes images.
 | Test | Procedure | Result | Evidence |
 |---|---|---|---|
 | Pipeline gate (security) | PR adds `django==2.2.0` (CVE-2019-14234, CRITICAL, fixed in 2.2.4) via `scripts/demo-gate.sh security` | PR #7, CI/CD run #9: *Lint & test* and *Build & smoke* passed; *GATE - fail on fixable CRITICAL vulnerabilities* failed; *Publish to GHCR* skipped, so nothing was pushed | 06, 07 |
-| Pipeline gate (tests) | Unit test assertion broken on a PR branch | **TODO(colin):** *Lint & test* failed; build/scan/publish skipped | 06 |
-| Availability + self-healing | 3 replicas behind NodePort Service; request every 0.2 s for 30 s; one app pod deleted at t=5 s | **TODO(colin):** __ / __ requests succeeded (0 failed); replacement pod `shortly-…` Ready in __ s; Deployment back to 3/3 | 14, 15 |
-| Datastore persistence | Created `evidence-HHMMSS`; `kubectl delete pod postgres-0`; waited for the new pod | **TODO(colin):** new pod UID differs; record returned unchanged; PVC stayed `Bound` | 13, 16 |
+| Availability + self-healing | 3 replicas behind NodePort Service; request every 0.2 s for 30 s; one app pod deleted at t=5 s | **84 / 84 requests succeeded, 0 failed.** `shortly-78f9584557-7fhm8` deleted at 03:46:18; the ReplicaSet created `shortly-78f9584557-t4g4x` immediately, and it was serving traffic by 03:46:37 (~19 s). Deployment back to 3/3 | 14, 15 |
+| Datastore persistence | Created `evidence-HHMMSS`; `kubectl delete pod postgres-0`; waited for the new pod | Record `evidence-034810` created; pod UID `e17bbdf6…` replaced by `b7575c74…` (started 09:48:13Z). App `/ready` returned 503 during the gap. The same record (identical `created_at`) was returned afterwards; PVC `postgres-data` stayed `Bound` | 13, 16 |
 
 Zero-downtime pod deletion depends on three settings working together: (1) readiness gates traffic; (2) a 5 s
 `preStop` sleep keeps the terminating pod serving until kube-proxy removes it from the Service endpoints;
@@ -93,15 +92,19 @@ because the app opens a short-lived connection per request and holds no stale po
 
 ## 4. Operational note
 
-**TODO(colin): confirm against your own `scripts/ops.sh` / `demo-persistence.sh` output and adjust the details.**
 While `postgres-0` was being replaced, `kubectl -n shortly describe pod shortly-…` showed Events
 `Warning Unhealthy … Readiness probe failed: HTTP probe failed with statuscode: 503`. Meanwhile,
-`kubectl logs` on the same pod showed `ERROR shortly pod=shortly-… datastore unavailable: database unreachable at
-postgres:5432`, with `RESTARTS` remaining 0. Read together, the Events and logs identify the cause as a downstream
+`kubectl logs` on the same pod showed `WARNING shortly pod=shortly-78f9584557-9b2c9 readiness check failed: database
+unreachable at postgres:5432` followed by `GET /ready 503`, then `200` once Postgres returned. The pod's `RESTARTS`
+did not change during the test. Read together, the Events and logs identify the cause as a downstream
 dependency, not an application crash. This is the intended liveness/readiness split: the probes contained the
 blast radius by removing pods from the Service instead of restart-looping them.
-`kubectl top pods` showed each API pod at roughly __m CPU / __Mi memory, well inside the 96Mi request and 256Mi
+`kubectl top pods` showed each API pod at 13–18m CPU / 42–46Mi memory (Postgres: 75m / 23Mi), well inside the 96Mi request and 256Mi
 limit, so the requests are sized for scheduling on a laptop-class node without over-reservation.
+A second observation: every pod showed `RESTARTS 1 (43h ago)` and the `Unhealthy` event read `x7 over 43h`. That
+restart was not caused by the app. It coincided with the Docker host restarting (unrelated containers on the same
+host also showed 43 h uptime). The kubelet restarted the containers, readiness held them out of the Service until
+Postgres was back, and no manual intervention was needed.
 
 ## 5. Bonus: Infrastructure as Code
 
