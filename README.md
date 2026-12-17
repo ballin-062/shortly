@@ -40,8 +40,8 @@ Give Docker at least **2 CPUs / 4 GB RAM**.
 ## 2. Clone
 
 ```bash
-git clone https://github.com/<owner>/<repo>.git
-cd <repo>
+git clone https://github.com/ballin-062/shortly.git
+cd shortly
 ```
 
 ## 3. Run the tests
@@ -66,8 +66,8 @@ DB_HOST=localhost DB_PASSWORD=<same value> pytest -v      # 13 tests
 ```bash
 docker compose up --build              # app on http://localhost:8080
 curl -X POST localhost:8080/api/links -H 'content-type: application/json' \
-     -d '{"url":"https://www.ou.edu/","code":"ou"}'
-curl -i localhost:8080/ou              # 307 -> https://www.ou.edu/
+     -d '{"url":"https://www.ou.edu/","code":"ou-home"}'
+curl -i localhost:8080/ou-home              # 307 -> https://www.ou.edu/
 docker compose exec app id             # uid=10001(app): not root
 docker compose down                    # add -v to delete the local DB volume
 ```
@@ -125,14 +125,14 @@ CI publishes to GitHub Container Registry on every merge to `main`:
 | `main` | moving pointer to latest `main` build (do not deploy) |
 
 ```bash
-docker pull ghcr.io/<owner>/<repo>:<tag>
+docker pull ghcr.io/ballin-062/shortly:sha-279b6c3   # the tag pinned in k8s/kustomization.yaml
 ```
 
 The tag deployed is set once in `k8s/kustomization.yaml` (`images:`). The committed value is the release used for
 grading; to change it:
 
 ```bash
-./scripts/set-image.sh ghcr.io/<owner>/<repo> sha-<7-char-sha>
+./scripts/set-image.sh ghcr.io/ballin-062/shortly sha-<7-char-sha>
 ```
 
 > The GHCR package is public, so no `imagePullSecret` is needed.
